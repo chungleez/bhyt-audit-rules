@@ -1,0 +1,3638 @@
+{
+  "version": "2026.144.3",
+  "updated_at": "2026-11-27",
+  "std": [
+    "QD3618_BHXH",
+    "QD4750_BYT",
+    "TT20_2022",
+    "TT22_2023",
+    "TT04_2017",
+    "LUAT_BHYT_2024"
+  ],
+  "dict": {
+    "T": {
+      "0": "DB",
+      "1": "H1",
+      "2": "H2",
+      "3": "H3",
+      "4": "H4_PKDK",
+      "5": "TYT"
+    },
+    "A": {
+      "1": "XUAT_TOAN_TOAN_BO",
+      "2": "XUAT_TOAN_CHI_TIET",
+      "3": "XUAT_TOAN_CHENH_LECH",
+      "4": "XUAT_TOAN_VUOT_DINH_MUC",
+      "5": "CANH_BAO_GIAM_DINH",
+      "6": "TU_CHOI_XML"
+    },
+    "S": {
+      "C": "CRITICAL",
+      "H": "HIGH",
+      "M": "MEDIUM"
+    },
+    "M": {
+      "1": "The_ThongTuyen",
+      "2": "TrungLap_TanSuat",
+      "3": "TienKham_HanhChinh",
+      "4": "NgayGiuong",
+      "5": "Thuoc_DanhMuc_Gia",
+      "6": "DuocLamSang",
+      "7": "VTYT",
+      "8": "CanLamSang",
+      "9": "PhauThuat_ThuThuat",
+      "10": "YHCT_PHCN",
+      "11": "ChuyenKhoaDacThu",
+      "12": "VanChuyen_XHH"
+    },
+    "SRC": {
+      "xml_single": "Dữ liệu nội tại 1 hồ sơ XML (XML1-XML15)",
+      "xml_batch": "Dữ liệu lô nhiều hồ sơ XML theo tháng/quý/năm",
+      "cat_dvkt": "Danh mục DVKT phê duyệt tải từ Cổng BHYT",
+      "cat_thuoc": "Danh mục Thuốc trúng thầu tải từ Cổng BHYT",
+      "cat_vtyt": "Danh mục VTYT trúng thầu tải từ Cổng BHYT",
+      "cat_nvyt": "Danh mục Nhân viên y tế / CCHN tải từ Cổng BHYT",
+      "cat_may": "Danh mục Trang thiết bị / Máy móc tải từ Cổng BHYT",
+      "std_ref": "Danh mục chuẩn Bộ Y tế (TT20, TT04, TT22, ICD)",
+      "national_db": "Dữ liệu liên thông toàn quốc trên Cổng BHXH"
+    }
+  },
+  "rules": {
+    "CD_001": {
+      "active": true,
+      "m": 1,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "a": 1,
+      "s": "C",
+      "xml": [
+        "XML1"
+      ],
+      "sources": [
+        "xml_single"
+      ],
+      "type": "expr",
+      "cond": "NGAY_VAO < GT_THE_TU or (MA_LOAI_KCB == 1 and NGAY_VAO > GT_THE_DEN)",
+      "params": {},
+      "msg": "Ngày vào viện ({NGAY_VAO}) nằm ngoài hạn thẻ BHYT ({GT_THE_TU} - {GT_THE_DEN})."
+    },
+    "CD_002": {
+      "active": true,
+      "m": 1,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "a": 1,
+      "s": "C",
+      "xml": [
+        "XML1"
+      ],
+      "sources": [
+        "xml_single"
+      ],
+      "type": "expr",
+      "cond": "MA_LOAI_KCB in [2, 3] and DATEDIFF(GT_THE_DEN, NGAY_RA) > max_expired_days and not RENEWED_CARD",
+      "params": {
+        "max_expired_days": 15
+      },
+      "msg": "Thẻ BHYT hết hạn quá {max_expired_days} ngày khi điều trị nội trú mà chưa gia hạn."
+    },
+    "CD_003": {
+      "active": true,
+      "m": 1,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "a": 3,
+      "s": "H",
+      "xml": [
+        "XML1"
+      ],
+      "sources": [
+        "xml_single",
+        "std_ref"
+      ],
+      "type": "func",
+      "func_name": "check_muc_huong_calc_rate",
+      "raw_sql": "MUC_HUONG!=CALC_RATE(MA_THE,MA_LYDO_VVIEN,TIER)",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_003: MUC_HUONG!=CALC_RATE(MA_THE,MA_LYDO_VVIEN,TIER)"
+    },
+    "CD_004": {
+      "active": true,
+      "m": 1,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "a": 1,
+      "s": "C",
+      "xml": [
+        "XML1"
+      ],
+      "sources": [
+        "xml_single"
+      ],
+      "type": "func",
+      "func_name": "check_invalid_card_structure",
+      "raw_sql": "INVALID_CARD_STRUCTURE(MA_THE)",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_004: INVALID_CARD_STRUCTURE(MA_THE)"
+    },
+    "CD_005": {
+      "active": true,
+      "m": 1,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "a": 3,
+      "s": "H",
+      "xml": [
+        "XML1"
+      ],
+      "sources": [
+        "xml_single"
+      ],
+      "type": "func",
+      "func_name": "check_free_5y_copay_1_and_qualified_5y_continuous",
+      "raw_sql": "FREE_5Y_COPAY=1 AND !QUALIFIED_5Y_CONTINUOUS",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_005: FREE_5Y_COPAY=1 AND !QUALIFIED_5Y_CONTINUOUS"
+    },
+    "CD_006": {
+      "active": true,
+      "m": 1,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "a": 1,
+      "s": "C",
+      "xml": [
+        "XML1"
+      ],
+      "sources": [
+        "xml_single"
+      ],
+      "type": "expr",
+      "cond": "AGE_MONTHS(NGAY_SINH, NGAY_VAO) < max_months and EMPTY(MA_THE) and EMPTY(SO_CCCD)",
+      "params": {
+        "max_months": 72
+      },
+      "msg": "Trẻ dưới {max_months} tháng tuổi thiếu cả mã thẻ BHYT và số CCCD/Định danh."
+    },
+    "CD_007": {
+      "active": true,
+      "m": 1,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "a": 1,
+      "s": "C",
+      "xml": [
+        "XML1"
+      ],
+      "sources": [
+        "xml_single"
+      ],
+      "type": "expr",
+      "cond": "AGE_MONTHS(NGAY_SINH, NGAY_VAO) >= min_months and USE_TEMP_CHILD_CARD",
+      "params": {
+        "min_months": 72
+      },
+      "msg": "Trẻ từ {min_months} tháng tuổi trở lên nhưng vẫn sử dụng mã thẻ tạm trẻ em."
+    },
+    "CD_008": {
+      "active": true,
+      "m": 1,
+      "t": [
+        "0",
+        "1",
+        "2"
+      ],
+      "a": 1,
+      "s": "C",
+      "xml": [
+        "XML1"
+      ],
+      "sources": [
+        "xml_single",
+        "std_ref"
+      ],
+      "type": "func",
+      "func_name": "check_ma_lydo_vvien_3_and_ma_loai_kcb_1_and_muc_huong_0_and_ma_benh_not_in_dm_benh_hiem_tt01",
+      "raw_sql": "MA_LYDO_VVIEN=3 AND MA_LOAI_KCB=1 AND MUC_HUONG>0 AND MA_BENH NOT IN DM_BENH_HIEM_TT01",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_008: MA_LYDO_VVIEN=3 AND MA_LOAI_KCB=1 AND MUC_HUONG>0 AND MA_BENH NOT IN DM_BENH_HIEM_TT01"
+    },
+    "CD_009": {
+      "active": true,
+      "m": 1,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "a": 1,
+      "s": "C",
+      "xml": [
+        "XML1"
+      ],
+      "sources": [
+        "xml_single",
+        "std_ref"
+      ],
+      "type": "func",
+      "func_name": "check_ma_lydo_vvien_1_and_empty_and_ma_dkbd_ma_cskcb_and_is_thong_tuyen",
+      "raw_sql": "MA_LYDO_VVIEN=1 AND EMPTY(MA_NOI_CHUYEN_DEN) AND MA_DKBD!=MA_CSKCB AND !IS_THONG_TUYEN",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_009: MA_LYDO_VVIEN=1 AND EMPTY(MA_NOI_CHUYEN_DEN) AND MA_DKBD!=MA_CSKCB AND !IS_THONG_TUYEN"
+    },
+    "CD_010": {
+      "active": true,
+      "m": 1,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "a": 1,
+      "s": "C",
+      "xml": [
+        "XML1",
+        "XML5"
+      ],
+      "sources": [
+        "xml_single"
+      ],
+      "type": "func",
+      "func_name": "check_ma_lydo_vvien_2_and_emergency_criteria",
+      "raw_sql": "MA_LYDO_VVIEN=2 AND !EMERGENCY_CRITERIA(XML5)",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_010: MA_LYDO_VVIEN=2 AND !EMERGENCY_CRITERIA(XML5)"
+    },
+    "CD_011": {
+      "active": true,
+      "m": 1,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "a": 1,
+      "s": "C",
+      "xml": [
+        "XML1"
+      ],
+      "sources": [
+        "xml_single",
+        "std_ref"
+      ],
+      "type": "func",
+      "func_name": "check_organ_donor_card_and_ma_benh_not_in_dm_hien_tang",
+      "raw_sql": "ORGAN_DONOR_CARD AND MA_BENH NOT IN DM_HIEN_TANG",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_011: ORGAN_DONOR_CARD AND MA_BENH NOT IN DM_HIEN_TANG"
+    },
+    "CD_012": {
+      "active": true,
+      "m": 1,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "a": 5,
+      "s": "H",
+      "xml": [
+        "XML1",
+        "XML5"
+      ],
+      "sources": [
+        "xml_single"
+      ],
+      "type": "func",
+      "func_name": "check_ma_tai_nan_in_and_has_third_party_fault",
+      "raw_sql": "MA_TAI_NAN IN(1,2) AND HAS_THIRD_PARTY_FAULT(XML5)",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_012: MA_TAI_NAN IN(1,2) AND HAS_THIRD_PARTY_FAULT(XML5)"
+    },
+    "CD_013": {
+      "active": true,
+      "m": 1,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "a": 1,
+      "s": "C",
+      "xml": [
+        "XML1"
+      ],
+      "sources": [
+        "xml_single",
+        "std_ref"
+      ],
+      "type": "func",
+      "func_name": "check_self_harm_or_cosmetic_or_rehab_addiction",
+      "raw_sql": "SELF_HARM_OR_COSMETIC_OR_REHAB_ADDICTION(MA_BENH)",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_013: SELF_HARM_OR_COSMETIC_OR_REHAB_ADDICTION(MA_BENH)"
+    },
+    "CD_014": {
+      "active": true,
+      "m": 1,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "a": 1,
+      "s": "C",
+      "xml": [
+        "XML1"
+      ],
+      "sources": [
+        "xml_batch"
+      ],
+      "type": "func",
+      "func_name": "check_duplicate_patient_different_card_same_period",
+      "raw_sql": "DUPLICATE_PATIENT_DIFFERENT_CARD_SAME_PERIOD",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_014: DUPLICATE_PATIENT_DIFFERENT_CARD_SAME_PERIOD"
+    },
+    "CD_015": {
+      "active": true,
+      "m": 2,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "a": 1,
+      "s": "C",
+      "xml": [
+        "XML1"
+      ],
+      "sources": [
+        "xml_batch",
+        "national_db"
+      ],
+      "type": "func",
+      "func_name": "check_overlap_inpatient_2_facilities",
+      "raw_sql": "OVERLAP_INPATIENT_2_FACILITIES(MA_BN,NGAY_VAO,NGAY_RA)",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_015: OVERLAP_INPATIENT_2_FACILITIES(MA_BN,NGAY_VAO,NGAY_RA)"
+    },
+    "CD_016": {
+      "active": true,
+      "m": 2,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "a": 1,
+      "s": "C",
+      "xml": [
+        "XML1"
+      ],
+      "sources": [
+        "xml_batch",
+        "national_db"
+      ],
+      "type": "func",
+      "func_name": "check_inpatient_at_a_and_outpatient_at_b",
+      "raw_sql": "INPATIENT_AT_A_AND_OUTPATIENT_AT_B(MA_BN,NGAY_VAO,NGAY_RA)",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_016: INPATIENT_AT_A_AND_OUTPATIENT_AT_B(MA_BN,NGAY_VAO,NGAY_RA)"
+    },
+    "CD_017": {
+      "active": true,
+      "m": 2,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "a": 1,
+      "s": "C",
+      "xml": [
+        "XML1"
+      ],
+      "sources": [
+        "xml_batch"
+      ],
+      "type": "func",
+      "func_name": "check_overlap_2_departments_same_time",
+      "raw_sql": "OVERLAP_2_DEPARTMENTS_SAME_TIME(MA_BN,NGAY_VAO,NGAY_RA)",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_017: OVERLAP_2_DEPARTMENTS_SAME_TIME(MA_BN,NGAY_VAO,NGAY_RA)"
+    },
+    "CD_018": {
+      "active": true,
+      "m": 2,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "a": 2,
+      "s": "H",
+      "xml": [
+        "XML1"
+      ],
+      "sources": [
+        "xml_batch",
+        "national_db"
+      ],
+      "type": "func",
+      "func_name": "check_outpatient_visits_same_day_diff_facility_2",
+      "raw_sql": "OUTPATIENT_VISITS_SAME_DAY_DIFF_FACILITY>2",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_018: OUTPATIENT_VISITS_SAME_DAY_DIFF_FACILITY>2"
+    },
+    "CD_019": {
+      "active": true,
+      "m": 2,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "a": 5,
+      "s": "M",
+      "xml": [
+        "XML1"
+      ],
+      "sources": [
+        "xml_batch",
+        "national_db"
+      ],
+      "type": "func",
+      "func_name": "check_outpatient_visits_per_month_8_and_chronic_or_dialysis",
+      "raw_sql": "OUTPATIENT_VISITS_PER_MONTH>8 AND !CHRONIC_OR_DIALYSIS",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_019: OUTPATIENT_VISITS_PER_MONTH>8 AND !CHRONIC_OR_DIALYSIS"
+    },
+    "CD_020": {
+      "active": true,
+      "m": 2,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "a": 5,
+      "s": "H",
+      "xml": [
+        "XML1"
+      ],
+      "sources": [
+        "xml_batch"
+      ],
+      "type": "func",
+      "func_name": "check_readmission_within_48h_same_icd",
+      "raw_sql": "READMISSION_WITHIN_48H_SAME_ICD(MA_BN,MA_BENH)",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_020: READMISSION_WITHIN_48H_SAME_ICD(MA_BN,MA_BENH)"
+    },
+    "CD_021": {
+      "active": true,
+      "m": 2,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "a": 2,
+      "s": "H",
+      "xml": [
+        "XML1",
+        "XML2"
+      ],
+      "sources": [
+        "xml_batch"
+      ],
+      "type": "func",
+      "func_name": "check_chronic_drug_refill_early",
+      "raw_sql": "CHRONIC_DRUG_REFILL_EARLY(MA_BN,MA_HOAT_CHAT,DAYS_DIFF<-3)",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_021: CHRONIC_DRUG_REFILL_EARLY(MA_BN,MA_HOAT_CHAT,DAYS_DIFF<-3)"
+    },
+    "CD_022": {
+      "active": true,
+      "m": 2,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "a": 5,
+      "s": "H",
+      "xml": [
+        "XML1"
+      ],
+      "sources": [
+        "xml_batch",
+        "national_db"
+      ],
+      "type": "func",
+      "func_name": "check_referral_loop_between_2_facilities_2_per_month",
+      "raw_sql": "REFERRAL_LOOP_BETWEEN_2_FACILITIES>2_PER_MONTH",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_022: REFERRAL_LOOP_BETWEEN_2_FACILITIES>2_PER_MONTH"
+    },
+    "CD_023": {
+      "active": true,
+      "m": 2,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "a": 2,
+      "s": "H",
+      "xml": [
+        "XML1",
+        "XML2"
+      ],
+      "sources": [
+        "xml_batch",
+        "national_db"
+      ],
+      "type": "func",
+      "func_name": "check_same_drug_prescribed_2_places_same_day",
+      "raw_sql": "SAME_DRUG_PRESCRIBED_2_PLACES_SAME_DAY(MA_BN)",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_023: SAME_DRUG_PRESCRIBED_2_PLACES_SAME_DAY(MA_BN)"
+    },
+    "CD_024": {
+      "active": true,
+      "m": 2,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "a": 5,
+      "s": "M",
+      "xml": [
+        "XML1"
+      ],
+      "sources": [
+        "xml_batch",
+        "std_ref"
+      ],
+      "type": "func",
+      "func_name": "check_inpatient_stay_exceeds_3x_avg_drg",
+      "raw_sql": "INPATIENT_STAY_EXCEEDS_3X_AVG_DRG(MA_BENH,SO_NGAY_DTRI)",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_024: INPATIENT_STAY_EXCEEDS_3X_AVG_DRG(MA_BENH,SO_NGAY_DTRI)"
+    },
+    "CD_025": {
+      "active": true,
+      "m": 3,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "a": 3,
+      "s": "C",
+      "xml": [
+        "XML3"
+      ],
+      "sources": [
+        "xml_single",
+        "std_ref"
+      ],
+      "type": "func",
+      "func_name": "check_ma_nhom_13_and_don_gia_official_exam_price",
+      "raw_sql": "MA_NHOM=13 AND DON_GIA!=OFFICIAL_EXAM_PRICE(TIER)",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_025: MA_NHOM=13 AND DON_GIA!=OFFICIAL_EXAM_PRICE(TIER)"
+    },
+    "CD_026": {
+      "active": true,
+      "m": 3,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "a": 3,
+      "s": "H",
+      "xml": [
+        "XML3"
+      ],
+      "sources": [
+        "xml_single",
+        "std_ref"
+      ],
+      "type": "func",
+      "func_name": "check_sum_2_exam_base_price_muc_huong_100",
+      "raw_sql": "SUM(TT_BHTT WHERE MA_NHOM=13)>2*EXAM_BASE_PRICE(TIER)*MUC_HUONG/100",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_026: SUM(TT_BHTT WHERE MA_NHOM=13)>2*EXAM_BASE_PRICE(TIER)*MUC_HUONG/100"
+    },
+    "CD_027": {
+      "active": true,
+      "m": 3,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "a": 2,
+      "s": "H",
+      "xml": [
+        "XML3"
+      ],
+      "sources": [
+        "xml_single"
+      ],
+      "type": "func",
+      "func_name": "check_count_1",
+      "raw_sql": "COUNT(MA_NHOM=13 GROUP BY MA_KHOA)>1",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_027: COUNT(MA_NHOM=13 GROUP BY MA_KHOA)>1"
+    },
+    "CD_028": {
+      "active": true,
+      "m": 3,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "a": 2,
+      "s": "H",
+      "xml": [
+        "XML1",
+        "XML3"
+      ],
+      "sources": [
+        "xml_single"
+      ],
+      "type": "expr",
+      "cond": "MA_LOAI_KCB == 3 and HAS_NHOM_13",
+      "params": {},
+      "msg": "Hồ sơ điều trị nội trú (MA_LOAI_KCB=3) nhưng lại tính tiền khám bệnh (Nhóm 13)."
+    },
+    "CD_029": {
+      "active": true,
+      "m": 3,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "a": 2,
+      "s": "H",
+      "xml": [
+        "XML1",
+        "XML3"
+      ],
+      "sources": [
+        "xml_single"
+      ],
+      "type": "expr",
+      "cond": "INPATIENT_STAY_HOURS < min_hours and HAS_NHOM_14",
+      "params": {
+        "min_hours": 4
+      },
+      "msg": "Thời gian nằm viện dưới {min_hours} giờ nhưng có phát sinh tiền ngày giường (Nhóm 14)."
+    },
+    "CD_030": {
+      "active": true,
+      "m": 3,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "a": 5,
+      "s": "M",
+      "xml": [
+        "XML1"
+      ],
+      "sources": [
+        "xml_single"
+      ],
+      "type": "expr",
+      "cond": "DATEDIFF(NGAY_RA, NGAY_GUI_XML) > max_days",
+      "params": {
+        "max_days": 7
+      },
+      "msg": "Gửi dữ liệu XML chậm quá {max_days} ngày kể từ ngày ra viện."
+    },
+    "CD_031": {
+      "active": true,
+      "m": 3,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "a": 6,
+      "s": "C",
+      "xml": [
+        "XML1"
+      ],
+      "sources": [
+        "xml_single"
+      ],
+      "type": "func",
+      "func_name": "check_invalid_xml_signature_or_schema_qd4750",
+      "raw_sql": "INVALID_XML_SIGNATURE_OR_SCHEMA_QD4750",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_031: INVALID_XML_SIGNATURE_OR_SCHEMA_QD4750"
+    },
+    "CD_032": {
+      "active": true,
+      "m": 3,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "a": 6,
+      "s": "C",
+      "xml": [
+        "XML1"
+      ],
+      "sources": [
+        "xml_single"
+      ],
+      "type": "expr",
+      "cond": "abs(T_TONGCHI - (SUM_XML2_THANH_TIEN + SUM_XML3_THANH_TIEN)) > tolerance",
+      "params": {
+        "tolerance": 1
+      },
+      "msg": "Tổng chi phí trên XML1 ({T_TONGCHI}) không khớp tổng tiền XML2 + XML3."
+    },
+    "CD_033": {
+      "active": true,
+      "m": 3,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "a": 6,
+      "s": "C",
+      "xml": [
+        "XML1",
+        "XML7",
+        "XML8"
+      ],
+      "sources": [
+        "xml_single"
+      ],
+      "type": "expr",
+      "cond": "MA_LOAI_KCB in [2, 3] and (EMPTY_XML7 or EMPTY_XML8)",
+      "params": {},
+      "msg": "Hồ sơ nội trú/ngoại trú điều trị nhưng thiếu giấy ra viện (XML7) hoặc tóm tắt bệnh án (XML8)."
+    },
+    "CD_034": {
+      "active": true,
+      "m": 3,
+      "t": [
+        "5"
+      ],
+      "a": 1,
+      "s": "C",
+      "xml": [
+        "XML1",
+        "XML3"
+      ],
+      "sources": [
+        "xml_single",
+        "std_ref"
+      ],
+      "type": "func",
+      "func_name": "check_tier_tyt_and",
+      "raw_sql": "TIER='TYT' AND (MA_LOAI_KCB=3 OR MA_DICH_VU NOT IN DM_DVKT_XA)",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_034: TIER='TYT' AND (MA_LOAI_KCB=3 OR MA_DICH_VU NOT IN DM_DVKT_XA)"
+    },
+    "CD_035": {
+      "active": true,
+      "m": 4,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "a": 3,
+      "s": "H",
+      "xml": [
+        "XML1",
+        "XML3"
+      ],
+      "sources": [
+        "xml_single"
+      ],
+      "type": "func",
+      "func_name": "check_sum_calc_bed_days",
+      "raw_sql": "SUM(SO_LUONG WHERE MA_NHOM=14)>CALC_BED_DAYS(NGAY_VAO,NGAY_RA,TINH_TRANG_RV)",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_035: SUM(SO_LUONG WHERE MA_NHOM=14)>CALC_BED_DAYS(NGAY_VAO,NGAY_RA,TINH_TRANG_RV)"
+    },
+    "CD_036": {
+      "active": true,
+      "m": 4,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "a": 3,
+      "s": "C",
+      "xml": [
+        "XML3"
+      ],
+      "sources": [
+        "xml_single",
+        "std_ref"
+      ],
+      "type": "func",
+      "func_name": "check_ma_nhom_14_and_don_gia_official_bed_price",
+      "raw_sql": "MA_NHOM=14 AND DON_GIA!=OFFICIAL_BED_PRICE(MA_DICH_VU,TIER)",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_036: MA_NHOM=14 AND DON_GIA!=OFFICIAL_BED_PRICE(MA_DICH_VU,TIER)"
+    },
+    "CD_037": {
+      "active": true,
+      "m": 4,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "a": 3,
+      "s": "H",
+      "xml": [
+        "XML3"
+      ],
+      "sources": [
+        "xml_single"
+      ],
+      "type": "expr",
+      "cond": "'.NK' in MA_DICH_VU and SO_LUONG > max_days",
+      "params": {
+        "max_days": 10
+      },
+      "msg": "Số lượng giường nằm ghép/nằm cáng (.NK) vượt quá {max_days} ngày."
+    },
+    "CD_038": {
+      "active": true,
+      "m": 4,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "a": 3,
+      "s": "H",
+      "xml": [
+        "XML3"
+      ],
+      "sources": [
+        "xml_single",
+        "std_ref"
+      ],
+      "type": "func",
+      "func_name": "check_ma_nhom_14_and_shared_bed_count_2_and_tyle_tt_shared_bed_rate",
+      "raw_sql": "MA_NHOM=14 AND SHARED_BED_COUNT>=2 AND TYLE_TT>SHARED_BED_RATE",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_038: MA_NHOM=14 AND SHARED_BED_COUNT>=2 AND TYLE_TT>SHARED_BED_RATE"
+    },
+    "CD_039": {
+      "active": true,
+      "m": 4,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "a": 3,
+      "s": "C",
+      "xml": [
+        "XML3",
+        "XML5"
+      ],
+      "sources": [
+        "xml_single"
+      ],
+      "type": "func",
+      "func_name": "check_ma_dich_vu_like_hstc_and_has_icu_criteria",
+      "raw_sql": "MA_DICH_VU LIKE '%.HSTC%' AND !HAS_ICU_CRITERIA(XML3,XML5)",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_039: MA_DICH_VU LIKE '%.HSTC%' AND !HAS_ICU_CRITERIA(XML3,XML5)"
+    },
+    "CD_040": {
+      "active": true,
+      "m": 4,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "a": 3,
+      "s": "C",
+      "xml": [
+        "XML3"
+      ],
+      "sources": [
+        "xml_single",
+        "cat_dvkt"
+      ],
+      "type": "func",
+      "func_name": "check_ma_dich_vu_like_hstc_and_ma_khoa_not_in_approved_icu_depts",
+      "raw_sql": "MA_DICH_VU LIKE '%.HSTC%' AND MA_KHOA NOT IN APPROVED_ICU_DEPTS",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_040: MA_DICH_VU LIKE '%.HSTC%' AND MA_KHOA NOT IN APPROVED_ICU_DEPTS"
+    },
+    "CD_041": {
+      "active": true,
+      "m": 4,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "a": 3,
+      "s": "H",
+      "xml": [
+        "XML3"
+      ],
+      "sources": [
+        "xml_batch"
+      ],
+      "type": "func",
+      "func_name": "check_temporary_bed_rate_exceeds_50_percent",
+      "raw_sql": "TEMPORARY_BED_RATE_EXCEEDS_50_PERCENT",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_041: TEMPORARY_BED_RATE_EXCEEDS_50_PERCENT"
+    },
+    "CD_042": {
+      "active": true,
+      "m": 4,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "a": 1,
+      "s": "H",
+      "xml": [
+        "XML1",
+        "XML3"
+      ],
+      "sources": [
+        "xml_single",
+        "std_ref"
+      ],
+      "type": "func",
+      "func_name": "check_ma_loai_kcb_2_and_ma_benh_not_in_dm_daycare_icd",
+      "raw_sql": "MA_LOAI_KCB=2 AND MA_BENH NOT IN DM_DAYCARE_ICD",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_042: MA_LOAI_KCB=2 AND MA_BENH NOT IN DM_DAYCARE_ICD"
+    },
+    "CD_043": {
+      "active": true,
+      "m": 4,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "a": 3,
+      "s": "H",
+      "xml": [
+        "XML3"
+      ],
+      "sources": [
+        "xml_single"
+      ],
+      "type": "func",
+      "func_name": "check_bed_charged_on_transfer_out_day_without_emergency",
+      "raw_sql": "BED_CHARGED_ON_TRANSFER_OUT_DAY_WITHOUT_EMERGENCY",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_043: BED_CHARGED_ON_TRANSFER_OUT_DAY_WITHOUT_EMERGENCY"
+    },
+    "CD_044": {
+      "active": true,
+      "m": 4,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "a": 2,
+      "s": "H",
+      "xml": [
+        "XML3"
+      ],
+      "sources": [
+        "xml_single"
+      ],
+      "type": "func",
+      "func_name": "check_double_bed_charged_on_dept_transfer_day",
+      "raw_sql": "DOUBLE_BED_CHARGED_ON_DEPT_TRANSFER_DAY",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_044: DOUBLE_BED_CHARGED_ON_DEPT_TRANSFER_DAY"
+    },
+    "CD_045": {
+      "active": true,
+      "m": 4,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "a": 3,
+      "s": "H",
+      "xml": [
+        "XML3"
+      ],
+      "sources": [
+        "xml_single"
+      ],
+      "type": "expr",
+      "cond": "IS_PEDIATRIC_BED and PATIENT_AGE >= max_age",
+      "params": {
+        "max_age": 16
+      },
+      "msg": "Áp dụng giá giường nhi cho bệnh nhân từ {max_age} tuổi trở lên."
+    },
+    "CD_046": {
+      "active": true,
+      "m": 4,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "a": 3,
+      "s": "H",
+      "xml": [
+        "XML3"
+      ],
+      "sources": [
+        "xml_single"
+      ],
+      "type": "func",
+      "func_name": "check_burn_bed_applied_without_burn_icd",
+      "raw_sql": "BURN_BED_APPLIED_WITHOUT_BURN_ICD(MA_BENH)",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_046: BURN_BED_APPLIED_WITHOUT_BURN_ICD(MA_BENH)"
+    },
+    "CD_047": {
+      "active": true,
+      "m": 5,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "a": 2,
+      "s": "C",
+      "xml": [
+        "XML2"
+      ],
+      "sources": [
+        "xml_single",
+        "std_ref"
+      ],
+      "type": "func",
+      "func_name": "check_ma_thuoc_not_in_dm_thuoc_tt20",
+      "raw_sql": "MA_THUOC NOT IN DM_THUOC_TT20",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_047: MA_THUOC NOT IN DM_THUOC_TT20"
+    },
+    "CD_048": {
+      "active": true,
+      "m": 5,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "a": 2,
+      "s": "C",
+      "xml": [
+        "XML2"
+      ],
+      "sources": [
+        "xml_single",
+        "std_ref"
+      ],
+      "type": "func",
+      "func_name": "check_tier_not_in_ref_thuoc_allowed_tiers",
+      "raw_sql": "TIER NOT IN REF_THUOC.ALLOWED_TIERS",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_048: TIER NOT IN REF_THUOC.ALLOWED_TIERS"
+    },
+    "CD_049": {
+      "active": true,
+      "m": 5,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "a": 3,
+      "s": "C",
+      "xml": [
+        "XML2"
+      ],
+      "sources": [
+        "xml_single",
+        "cat_thuoc"
+      ],
+      "type": "func",
+      "func_name": "check_don_gia_approved_bid_price",
+      "raw_sql": "DON_GIA>APPROVED_BID_PRICE(MA_CSKCB,MA_THUOC,TT_THAU)",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_049: DON_GIA>APPROVED_BID_PRICE(MA_CSKCB,MA_THUOC,TT_THAU)"
+    },
+    "CD_050": {
+      "active": true,
+      "m": 5,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "a": 2,
+      "s": "C",
+      "xml": [
+        "XML2"
+      ],
+      "sources": [
+        "xml_single",
+        "std_ref"
+      ],
+      "type": "func",
+      "func_name": "check_duong_dung_ref_thuoc_approved_route",
+      "raw_sql": "DUONG_DUNG!=REF_THUOC.APPROVED_ROUTE",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_050: DUONG_DUNG!=REF_THUOC.APPROVED_ROUTE"
+    },
+    "CD_051": {
+      "active": true,
+      "m": 5,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "a": 3,
+      "s": "C",
+      "xml": [
+        "XML2",
+        "XML1"
+      ],
+      "sources": [
+        "xml_single",
+        "std_ref"
+      ],
+      "type": "func",
+      "func_name": "check_ma_thuoc_in_dm_tyle_tt_and_tyle_tt_required_drug_rate",
+      "raw_sql": "MA_THUOC IN DM_TYLE_TT AND TYLE_TT!=REQUIRED_DRUG_RATE(MA_THUOC,MA_BENH)",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_051: MA_THUOC IN DM_TYLE_TT AND TYLE_TT!=REQUIRED_DRUG_RATE(MA_THUOC,MA_BENH)"
+    },
+    "CD_052": {
+      "active": true,
+      "m": 5,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "a": 2,
+      "s": "H",
+      "xml": [
+        "XML2",
+        "XML1"
+      ],
+      "sources": [
+        "xml_single",
+        "std_ref"
+      ],
+      "type": "func",
+      "func_name": "check_star_drug_condition_not_met",
+      "raw_sql": "STAR_DRUG_CONDITION_NOT_MET(MA_THUOC,MA_BENH,MA_BENHKHAC)",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_052: STAR_DRUG_CONDITION_NOT_MET(MA_THUOC,MA_BENH,MA_BENHKHAC)"
+    },
+    "CD_053": {
+      "active": true,
+      "m": 5,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "a": 2,
+      "s": "C",
+      "xml": [
+        "XML2"
+      ],
+      "sources": [
+        "xml_single",
+        "cat_nvyt",
+        "std_ref"
+      ],
+      "type": "func",
+      "func_name": "check_specialist_drug_prescribed_by_wrong_specialty",
+      "raw_sql": "SPECIALIST_DRUG_PRESCRIBED_BY_WRONG_SPECIALTY(MA_BAC_SI)",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_053: SPECIALIST_DRUG_PRESCRIBED_BY_WRONG_SPECIALTY(MA_BAC_SI)"
+    },
+    "CD_054": {
+      "active": true,
+      "m": 5,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "a": 2,
+      "s": "C",
+      "xml": [
+        "XML2",
+        "XML4"
+      ],
+      "sources": [
+        "xml_single"
+      ],
+      "type": "expr",
+      "cond": "HOAT_CHAT == 'Albumin' and LATEST_ALBUMIN >= min_albumin",
+      "params": {
+        "min_albumin": 25
+      },
+      "msg": "Chỉ định Albumin khi chỉ số Albumin máu >= {min_albumin} g/L."
+    },
+    "CD_055": {
+      "active": true,
+      "m": 5,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "a": 2,
+      "s": "C",
+      "xml": [
+        "XML2",
+        "XML4"
+      ],
+      "sources": [
+        "xml_single"
+      ],
+      "type": "expr",
+      "cond": "HOAT_CHAT == 'Erythropoietin' and LATEST_HGB > max_hgb",
+      "params": {
+        "max_hgb": 120
+      },
+      "msg": "Chỉ định Erythropoietin khi chỉ số Hemoglobin > {max_hgb} g/L."
+    },
+    "CD_056": {
+      "active": true,
+      "m": 5,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "a": 2,
+      "s": "C",
+      "xml": [
+        "XML2",
+        "XML5"
+      ],
+      "sources": [
+        "xml_single"
+      ],
+      "type": "func",
+      "func_name": "check_hoat_chat_immunoglobulin_and_approved_ivig_protocol",
+      "raw_sql": "HOAT_CHAT='Immunoglobulin' AND !APPROVED_IVIG_PROTOCOL(XML5)",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_056: HOAT_CHAT='Immunoglobulin' AND !APPROVED_IVIG_PROTOCOL(XML5)"
+    },
+    "CD_057": {
+      "active": true,
+      "m": 5,
+      "t": [
+        "0",
+        "1",
+        "2"
+      ],
+      "a": 2,
+      "s": "C",
+      "xml": [
+        "XML2",
+        "XML4"
+      ],
+      "sources": [
+        "xml_single",
+        "std_ref"
+      ],
+      "type": "func",
+      "func_name": "check_targeted_cancer_drug_and_missing_gene_mutation_test",
+      "raw_sql": "TARGETED_CANCER_DRUG AND MISSING_GENE_MUTATION_TEST(XML4)",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_057: TARGETED_CANCER_DRUG AND MISSING_GENE_MUTATION_TEST(XML4)"
+    },
+    "CD_058": {
+      "active": true,
+      "m": 5,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "a": 2,
+      "s": "H",
+      "xml": [
+        "XML2"
+      ],
+      "sources": [
+        "xml_single",
+        "std_ref"
+      ],
+      "type": "expr",
+      "cond": "OUTPATIENT_PRESCRIPTION_DAYS > max_days and not CHRONIC_MAX_90D",
+      "params": {
+        "max_days": 30
+      },
+      "msg": "Kê đơn thuốc ngoại trú vượt quá {max_days} ngày đối với bệnh không thuộc danh mục mạn tính dài ngày."
+    },
+    "CD_059": {
+      "active": true,
+      "m": 5,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "a": 2,
+      "s": "H",
+      "xml": [
+        "XML2"
+      ],
+      "sources": [
+        "xml_single",
+        "std_ref"
+      ],
+      "type": "func",
+      "func_name": "check_narcotic_psychotropic_days_exceed_regulation",
+      "raw_sql": "NARCOTIC_PSYCHOTROPIC_DAYS_EXCEED_REGULATION",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_059: NARCOTIC_PSYCHOTROPIC_DAYS_EXCEED_REGULATION"
+    },
+    "CD_060": {
+      "active": true,
+      "m": 5,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "a": 4,
+      "s": "H",
+      "xml": [
+        "XML2",
+        "XML1"
+      ],
+      "sources": [
+        "xml_single"
+      ],
+      "type": "expr",
+      "cond": "MA_NHOM == 4 and TCM_HERBAL_PACKS > SO_NGAY_DTRI",
+      "params": {},
+      "msg": "Số thang thuốc y học cổ truyền lớn hơn số ngày điều trị."
+    },
+    "CD_061": {
+      "active": true,
+      "m": 5,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "a": 2,
+      "s": "C",
+      "xml": [
+        "XML2"
+      ],
+      "sources": [
+        "xml_single",
+        "cat_thuoc"
+      ],
+      "type": "func",
+      "func_name": "check_drug_expired_bid_contract_date",
+      "raw_sql": "DRUG_EXPIRED_BID_CONTRACT_DATE(NGAY_YL)",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_061: DRUG_EXPIRED_BID_CONTRACT_DATE(NGAY_YL)"
+    },
+    "CD_062": {
+      "active": true,
+      "m": 5,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "a": 2,
+      "s": "H",
+      "xml": [
+        "XML2",
+        "XML4"
+      ],
+      "sources": [
+        "xml_single"
+      ],
+      "type": "func",
+      "func_name": "check_parenteral_nutrition_without_malnutrition_or_npo",
+      "raw_sql": "PARENTERAL_NUTRITION_WITHOUT_MALNUTRITION_OR_NPO",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_062: PARENTERAL_NUTRITION_WITHOUT_MALNUTRITION_OR_NPO"
+    },
+    "CD_063": {
+      "active": true,
+      "m": 5,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "a": 2,
+      "s": "C",
+      "xml": [
+        "XML2"
+      ],
+      "sources": [
+        "xml_single"
+      ],
+      "type": "func",
+      "func_name": "check_blood_products_without_crossmatch_test",
+      "raw_sql": "BLOOD_PRODUCTS_WITHOUT_CROSSMATCH_TEST(XML3)",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_063: BLOOD_PRODUCTS_WITHOUT_CROSSMATCH_TEST(XML3)"
+    },
+    "CD_064": {
+      "active": true,
+      "m": 5,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "a": 2,
+      "s": "H",
+      "xml": [
+        "XML2"
+      ],
+      "sources": [
+        "xml_single",
+        "cat_dvkt"
+      ],
+      "type": "func",
+      "func_name": "check_radioactive_drug_used_outside_nuclear_dept",
+      "raw_sql": "RADIOACTIVE_DRUG_USED_OUTSIDE_NUCLEAR_DEPT",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_064: RADIOACTIVE_DRUG_USED_OUTSIDE_NUCLEAR_DEPT"
+    },
+    "CD_065": {
+      "active": true,
+      "m": 5,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "a": 2,
+      "s": "H",
+      "xml": [
+        "XML2"
+      ],
+      "sources": [
+        "xml_single",
+        "cat_thuoc"
+      ],
+      "type": "func",
+      "func_name": "check_traditional_medicine_preparation_not_approved_by_doh",
+      "raw_sql": "TRADITIONAL_MEDICINE_PREPARATION_NOT_APPROVED_BY_DOH",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_065: TRADITIONAL_MEDICINE_PREPARATION_NOT_APPROVED_BY_DOH"
+    },
+    "CD_066": {
+      "active": true,
+      "m": 5,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "a": 2,
+      "s": "C",
+      "xml": [
+        "XML2"
+      ],
+      "sources": [
+        "xml_single",
+        "cat_thuoc"
+      ],
+      "type": "func",
+      "func_name": "check_drug_not_reported_on_portal_catalog",
+      "raw_sql": "DRUG_NOT_REPORTED_ON_PORTAL_CATALOG",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_066: DRUG_NOT_REPORTED_ON_PORTAL_CATALOG"
+    },
+    "CD_067": {
+      "active": true,
+      "m": 5,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "a": 3,
+      "s": "H",
+      "xml": [
+        "XML2"
+      ],
+      "sources": [
+        "xml_single"
+      ],
+      "type": "func",
+      "func_name": "check_unit_conversion_error_in_xml2",
+      "raw_sql": "UNIT_CONVERSION_ERROR_IN_XML2(SO_LUONG,DON_GIA,THANH_TIEN)",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_067: UNIT_CONVERSION_ERROR_IN_XML2(SO_LUONG,DON_GIA,THANH_TIEN)"
+    },
+    "CD_068": {
+      "active": true,
+      "m": 5,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "a": 2,
+      "s": "H",
+      "xml": [
+        "XML2"
+      ],
+      "sources": [
+        "xml_single",
+        "std_ref"
+      ],
+      "type": "func",
+      "func_name": "check_medical_gas_charged_separately_when_included_in_bed",
+      "raw_sql": "MEDICAL_GAS_CHARGED_SEPARATELY_WHEN_INCLUDED_IN_BED",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_068: MEDICAL_GAS_CHARGED_SEPARATELY_WHEN_INCLUDED_IN_BED"
+    },
+    "CD_069": {
+      "active": true,
+      "m": 6,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "a": 2,
+      "s": "H",
+      "xml": [
+        "XML2"
+      ],
+      "sources": [
+        "xml_single"
+      ],
+      "type": "func",
+      "func_name": "check_duplicate_active_ingredient_same_route_same_day",
+      "raw_sql": "DUPLICATE_ACTIVE_INGREDIENT_SAME_ROUTE_SAME_DAY",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_069: DUPLICATE_ACTIVE_INGREDIENT_SAME_ROUTE_SAME_DAY"
+    },
+    "CD_070": {
+      "active": true,
+      "m": 6,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "a": 2,
+      "s": "H",
+      "xml": [
+        "XML2"
+      ],
+      "sources": [
+        "xml_single",
+        "std_ref"
+      ],
+      "type": "func",
+      "func_name": "check_duplicate_therapeutic_class_nsaid_or_ppi_or_statin",
+      "raw_sql": "DUPLICATE_THERAPEUTIC_CLASS_NSAID_OR_PPI_OR_STATIN",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_070: DUPLICATE_THERAPEUTIC_CLASS_NSAID_OR_PPI_OR_STATIN"
+    },
+    "CD_071": {
+      "active": true,
+      "m": 6,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "a": 2,
+      "s": "C",
+      "xml": [
+        "XML2",
+        "XML1"
+      ],
+      "sources": [
+        "xml_single",
+        "std_ref"
+      ],
+      "type": "func",
+      "func_name": "check_absolute_contraindication_age_or_gender",
+      "raw_sql": "ABSOLUTE_CONTRAINDICATION_AGE_OR_GENDER(MA_THUOC,NGAY_SINH,GIOI_TINH)",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_071: ABSOLUTE_CONTRAINDICATION_AGE_OR_GENDER(MA_THUOC,NGAY_SINH,GIOI_TINH)"
+    },
+    "CD_072": {
+      "active": true,
+      "m": 6,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "a": 2,
+      "s": "C",
+      "xml": [
+        "XML2",
+        "XML1"
+      ],
+      "sources": [
+        "xml_single",
+        "std_ref"
+      ],
+      "type": "func",
+      "func_name": "check_pregnancy_contraindicated_drug_category_x",
+      "raw_sql": "PREGNANCY_CONTRAINDICATED_DRUG_CATEGORY_X(MA_THUOC,MA_BENH)",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_072: PREGNANCY_CONTRAINDICATED_DRUG_CATEGORY_X(MA_THUOC,MA_BENH)"
+    },
+    "CD_073": {
+      "active": true,
+      "m": 6,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "a": 2,
+      "s": "H",
+      "xml": [
+        "XML2",
+        "XML4"
+      ],
+      "sources": [
+        "xml_single",
+        "std_ref"
+      ],
+      "type": "expr",
+      "cond": "IS_NEPHROTOXIC and LATEST_EGFR < min_egfr and not DOSE_ADJUSTED",
+      "params": {
+        "min_egfr": 30
+      },
+      "msg": "Sử dụng thuốc độc thận khi eGFR < {min_egfr} nhưng không hiệu chỉnh liều."
+    },
+    "CD_074": {
+      "active": true,
+      "m": 6,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "a": 2,
+      "s": "C",
+      "xml": [
+        "XML2",
+        "XML5",
+        "XML4"
+      ],
+      "sources": [
+        "xml_single",
+        "std_ref"
+      ],
+      "type": "func",
+      "func_name": "check_reserve_antibiotic_without_consultation_or_culture",
+      "raw_sql": "RESERVE_ANTIBIOTIC_WITHOUT_CONSULTATION_OR_CULTURE",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_074: RESERVE_ANTIBIOTIC_WITHOUT_CONSULTATION_OR_CULTURE"
+    },
+    "CD_075": {
+      "active": true,
+      "m": 6,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "a": 2,
+      "s": "H",
+      "xml": [
+        "XML2"
+      ],
+      "sources": [
+        "xml_single",
+        "std_ref"
+      ],
+      "type": "func",
+      "func_name": "check_illogical_antibiotic_combination_same_spectrum",
+      "raw_sql": "ILLOGICAL_ANTIBIOTIC_COMBINATION_SAME_SPECTRUM",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_075: ILLOGICAL_ANTIBIOTIC_COMBINATION_SAME_SPECTRUM"
+    },
+    "CD_076": {
+      "active": true,
+      "m": 6,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "a": 2,
+      "s": "H",
+      "xml": [
+        "XML2",
+        "XML3"
+      ],
+      "sources": [
+        "xml_single"
+      ],
+      "type": "expr",
+      "cond": "IS_SURGICAL_PROPHYLAXIS and CLEAN_WOUND and ANTIBIOTIC_HOURS > max_hours",
+      "params": {
+        "max_hours": 24
+      },
+      "msg": "Kháng sinh dự phòng phẫu thuật sạch kéo dài quá {max_hours} giờ."
+    },
+    "CD_077": {
+      "active": true,
+      "m": 6,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "a": 5,
+      "s": "M",
+      "xml": [
+        "XML2",
+        "XML1"
+      ],
+      "sources": [
+        "xml_single",
+        "std_ref"
+      ],
+      "type": "func",
+      "func_name": "check_hepatoprotective_or_nootropic_without_organic_icd",
+      "raw_sql": "HEPATOPROTECTIVE_OR_NOOTROPIC_WITHOUT_ORGANIC_ICD",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_077: HEPATOPROTECTIVE_OR_NOOTROPIC_WITHOUT_ORGANIC_ICD"
+    },
+    "CD_078": {
+      "active": true,
+      "m": 6,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "a": 2,
+      "s": "H",
+      "xml": [
+        "XML2"
+      ],
+      "sources": [
+        "xml_single"
+      ],
+      "type": "func",
+      "func_name": "check_intravenous_vitamin_c_or_b_in_mild_outpatient",
+      "raw_sql": "INTRAVENOUS_VITAMIN_C_OR_B_IN_MILD_OUTPATIENT",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_078: INTRAVENOUS_VITAMIN_C_OR_B_IN_MILD_OUTPATIENT"
+    },
+    "CD_079": {
+      "active": true,
+      "m": 6,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "a": 2,
+      "s": "H",
+      "xml": [
+        "XML2"
+      ],
+      "sources": [
+        "xml_single"
+      ],
+      "type": "func",
+      "func_name": "check_corticosteroid_systemic_overdose_or_prolonged_without_indication",
+      "raw_sql": "CORTICOSTEROID_SYSTEMIC_OVERDOSE_OR_PROLONGED_WITHOUT_INDICATION",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_079: CORTICOSTEROID_SYSTEMIC_OVERDOSE_OR_PROLONGED_WITHOUT_INDICATION"
+    },
+    "CD_080": {
+      "active": true,
+      "m": 6,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "a": 2,
+      "s": "C",
+      "xml": [
+        "XML2"
+      ],
+      "sources": [
+        "xml_single",
+        "std_ref"
+      ],
+      "type": "func",
+      "func_name": "check_severe_drug_drug_interaction_level_1_present",
+      "raw_sql": "SEVERE_DRUG_DRUG_INTERACTION_LEVEL_1_PRESENT",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_080: SEVERE_DRUG_DRUG_INTERACTION_LEVEL_1_PRESENT"
+    },
+    "CD_081": {
+      "active": true,
+      "m": 7,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "a": 2,
+      "s": "C",
+      "xml": [
+        "XML3"
+      ],
+      "sources": [
+        "xml_single",
+        "std_ref"
+      ],
+      "type": "func",
+      "func_name": "check_ma_nhom_10_and_ma_vat_tu_in_bundled_vtyt_of_dvkt_or_bed",
+      "raw_sql": "MA_NHOM=10 AND MA_VAT_TU IN BUNDLED_VTYT_OF_DVKT_OR_BED",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_081: MA_NHOM=10 AND MA_VAT_TU IN BUNDLED_VTYT_OF_DVKT_OR_BED"
+    },
+    "CD_082": {
+      "active": true,
+      "m": 7,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "a": 2,
+      "s": "C",
+      "xml": [
+        "XML3"
+      ],
+      "sources": [
+        "xml_single",
+        "std_ref"
+      ],
+      "type": "func",
+      "func_name": "check_ma_vat_tu_not_in_dm_vtyt_tt04",
+      "raw_sql": "MA_VAT_TU NOT IN DM_VTYT_TT04",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_082: MA_VAT_TU NOT IN DM_VTYT_TT04"
+    },
+    "CD_083": {
+      "active": true,
+      "m": 7,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "a": 3,
+      "s": "C",
+      "xml": [
+        "XML3"
+      ],
+      "sources": [
+        "xml_single",
+        "std_ref"
+      ],
+      "type": "func",
+      "func_name": "check_ma_vat_tu_in_ceiling_vtyt_and_tt_bhtt_ceiling_limit",
+      "raw_sql": "MA_VAT_TU IN CEILING_VTYT AND TT_BHTT>CEILING_LIMIT",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_083: MA_VAT_TU IN CEILING_VTYT AND TT_BHTT>CEILING_LIMIT"
+    },
+    "CD_084": {
+      "active": true,
+      "m": 7,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "a": 2,
+      "s": "H",
+      "xml": [
+        "XML3"
+      ],
+      "sources": [
+        "xml_single"
+      ],
+      "type": "func",
+      "func_name": "check_implant_vtyt_without_corresponding_surgery",
+      "raw_sql": "IMPLANT_VTYT_WITHOUT_CORRESPONDING_SURGERY(MA_NHOM=8)",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_084: IMPLANT_VTYT_WITHOUT_CORRESPONDING_SURGERY(MA_NHOM=8)"
+    },
+    "CD_085": {
+      "active": true,
+      "m": 7,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "a": 3,
+      "s": "C",
+      "xml": [
+        "XML3"
+      ],
+      "sources": [
+        "xml_single",
+        "cat_vtyt"
+      ],
+      "type": "func",
+      "func_name": "check_vtyt_price_exceeds_bid_winning_price",
+      "raw_sql": "VTYT_PRICE_EXCEEDS_BID_WINNING_PRICE",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_085: VTYT_PRICE_EXCEEDS_BID_WINNING_PRICE"
+    },
+    "CD_086": {
+      "active": true,
+      "m": 7,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "a": 4,
+      "s": "H",
+      "xml": [
+        "XML3"
+      ],
+      "sources": [
+        "xml_single",
+        "std_ref"
+      ],
+      "type": "func",
+      "func_name": "check_consumable_quantity_exceeds_procedure_norm",
+      "raw_sql": "CONSUMABLE_QUANTITY_EXCEEDS_PROCEDURE_NORM",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_086: CONSUMABLE_QUANTITY_EXCEEDS_PROCEDURE_NORM"
+    },
+    "CD_087": {
+      "active": true,
+      "m": 7,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "a": 2,
+      "s": "C",
+      "xml": [
+        "XML3"
+      ],
+      "sources": [
+        "xml_single",
+        "cat_vtyt"
+      ],
+      "type": "func",
+      "func_name": "check_reusable_vtyt_charged_as_single_use_full_price",
+      "raw_sql": "REUSABLE_VTYT_CHARGED_AS_SINGLE_USE_FULL_PRICE",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_087: REUSABLE_VTYT_CHARGED_AS_SINGLE_USE_FULL_PRICE"
+    },
+    "CD_088": {
+      "active": true,
+      "m": 7,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "a": 2,
+      "s": "C",
+      "xml": [
+        "XML3"
+      ],
+      "sources": [
+        "xml_single"
+      ],
+      "type": "func",
+      "func_name": "check_vtyt_missing_lot_or_bid_decision_code",
+      "raw_sql": "VTYT_MISSING_LOT_OR_BID_DECISION_CODE",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_088: VTYT_MISSING_LOT_OR_BID_DECISION_CODE"
+    },
+    "CD_089": {
+      "active": true,
+      "m": 7,
+      "t": [
+        "0",
+        "1",
+        "2"
+      ],
+      "a": 3,
+      "s": "C",
+      "xml": [
+        "XML3"
+      ],
+      "sources": [
+        "xml_single",
+        "std_ref"
+      ],
+      "type": "func",
+      "func_name": "check_coronary_stent_count_1_and_exceeds_combined_ceiling",
+      "raw_sql": "CORONARY_STENT_COUNT>1_AND_EXCEEDS_COMBINED_CEILING",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_089: CORONARY_STENT_COUNT>1_AND_EXCEEDS_COMBINED_CEILING"
+    },
+    "CD_090": {
+      "active": true,
+      "m": 7,
+      "t": [
+        "0",
+        "1",
+        "2"
+      ],
+      "a": 3,
+      "s": "C",
+      "xml": [
+        "XML3"
+      ],
+      "sources": [
+        "xml_single",
+        "std_ref"
+      ],
+      "type": "expr",
+      "cond": "IS_ARTIFICIAL_JOINT and TT_BHTT > ceiling_vnd",
+      "params": {
+        "ceiling_vnd": 45000000
+      },
+      "msg": "Chi phí khớp nhân tạo vượt mức trần thanh toán BHYT ({ceiling_vnd} VNĐ)."
+    },
+    "CD_091": {
+      "active": true,
+      "m": 7,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "a": 3,
+      "s": "C",
+      "xml": [
+        "XML3"
+      ],
+      "sources": [
+        "xml_single",
+        "std_ref"
+      ],
+      "type": "expr",
+      "cond": "IS_IOL_LENS and TT_BHTT > ceiling_vnd",
+      "params": {
+        "ceiling_vnd": 3000000
+      },
+      "msg": "Chi phí thủy tinh thể nhân tạo vượt mức trần thanh toán BHYT ({ceiling_vnd} VNĐ)."
+    },
+    "CD_092": {
+      "active": true,
+      "m": 7,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "a": 2,
+      "s": "H",
+      "xml": [
+        "XML3"
+      ],
+      "sources": [
+        "xml_single",
+        "std_ref"
+      ],
+      "type": "func",
+      "func_name": "check_syringe_gloves_gauze_charged_separately_in_outpatient",
+      "raw_sql": "SYRINGE_GLOVES_GAUZE_CHARGED_SEPARATELY_IN_OUTPATIENT",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_092: SYRINGE_GLOVES_GAUZE_CHARGED_SEPARATELY_IN_OUTPATIENT"
+    },
+    "CD_093": {
+      "active": true,
+      "m": 7,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "a": 2,
+      "s": "H",
+      "xml": [
+        "XML3"
+      ],
+      "sources": [
+        "xml_single",
+        "std_ref"
+      ],
+      "type": "func",
+      "func_name": "check_surgical_mesh_or_stapler_without_approved_indication",
+      "raw_sql": "SURGICAL_MESH_OR_STAPLER_WITHOUT_APPROVED_INDICATION",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_093: SURGICAL_MESH_OR_STAPLER_WITHOUT_APPROVED_INDICATION"
+    },
+    "CD_094": {
+      "active": true,
+      "m": 7,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "a": 2,
+      "s": "C",
+      "xml": [
+        "XML3"
+      ],
+      "sources": [
+        "xml_single",
+        "cat_vtyt"
+      ],
+      "type": "func",
+      "func_name": "check_vtyt_not_approved_on_portal_catalog",
+      "raw_sql": "VTYT_NOT_APPROVED_ON_PORTAL_CATALOG",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_094: VTYT_NOT_APPROVED_ON_PORTAL_CATALOG"
+    },
+    "CD_095": {
+      "active": true,
+      "m": 8,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "a": 2,
+      "s": "C",
+      "xml": [
+        "XML3",
+        "XML4"
+      ],
+      "sources": [
+        "xml_single"
+      ],
+      "type": "func",
+      "func_name": "check_ma_nhom_in_and",
+      "raw_sql": "MA_NHOM IN(2,3) AND (MISSING_XML4_RECORD OR EMPTY(KET_LUAN))",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_095: MA_NHOM IN(2,3) AND (MISSING_XML4_RECORD OR EMPTY(KET_LUAN))"
+    },
+    "CD_096": {
+      "active": true,
+      "m": 8,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "a": 2,
+      "s": "H",
+      "xml": [
+        "XML3",
+        "XML1"
+      ],
+      "sources": [
+        "xml_single"
+      ],
+      "type": "func",
+      "func_name": "check_tumor_markers_ordered_for_routine_outpatient_screening",
+      "raw_sql": "TUMOR_MARKERS_ORDERED_FOR_ROUTINE_OUTPATIENT_SCREENING",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_096: TUMOR_MARKERS_ORDERED_FOR_ROUTINE_OUTPATIENT_SCREENING"
+    },
+    "CD_097": {
+      "active": true,
+      "m": 8,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "a": 2,
+      "s": "H",
+      "xml": [
+        "XML3"
+      ],
+      "sources": [
+        "xml_single"
+      ],
+      "type": "func",
+      "func_name": "check_duplicate_lab_or_xray_same_day_without_emergency",
+      "raw_sql": "DUPLICATE_LAB_OR_XRAY_SAME_DAY_WITHOUT_EMERGENCY",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_097: DUPLICATE_LAB_OR_XRAY_SAME_DAY_WITHOUT_EMERGENCY"
+    },
+    "CD_098": {
+      "active": true,
+      "m": 8,
+      "t": [
+        "0",
+        "1",
+        "2"
+      ],
+      "a": 2,
+      "s": "H",
+      "xml": [
+        "XML3",
+        "XML1"
+      ],
+      "sources": [
+        "xml_single"
+      ],
+      "type": "func",
+      "func_name": "check_ct64_or_mri_outpatient_without_clinical_indication",
+      "raw_sql": "CT64_OR_MRI_OUTPATIENT_WITHOUT_CLINICAL_INDICATION",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_098: CT64_OR_MRI_OUTPATIENT_WITHOUT_CLINICAL_INDICATION"
+    },
+    "CD_099": {
+      "active": true,
+      "m": 8,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "a": 4,
+      "s": "C",
+      "xml": [
+        "XML3"
+      ],
+      "sources": [
+        "xml_batch"
+      ],
+      "type": "expr",
+      "cond": "DAILY_MACHINE_MINUTES > max_minutes",
+      "params": {
+        "max_minutes": 480
+      },
+      "msg": "Tổng thời gian hoạt động của máy {MA_MAY} trong ngày vượt quá {max_minutes} phút."
+    },
+    "CD_100": {
+      "active": true,
+      "m": 8,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "a": 4,
+      "s": "C",
+      "xml": [
+        "XML3"
+      ],
+      "sources": [
+        "xml_batch"
+      ],
+      "type": "expr",
+      "cond": "DAILY_DOCTOR_READING_MINUTES > max_minutes",
+      "params": {
+        "max_minutes": 480
+      },
+      "msg": "Tổng thời gian đọc kết quả của bác sĩ {MA_BAC_SI} trong ngày vượt quá {max_minutes} phút."
+    },
+    "CD_101": {
+      "active": true,
+      "m": 8,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "a": 2,
+      "s": "C",
+      "xml": [
+        "XML3"
+      ],
+      "sources": [
+        "xml_single",
+        "cat_dvkt"
+      ],
+      "type": "func",
+      "func_name": "check_lab_test_performed_without_approved_technical_list",
+      "raw_sql": "LAB_TEST_PERFORMED_WITHOUT_APPROVED_TECHNICAL_LIST",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_101: LAB_TEST_PERFORMED_WITHOUT_APPROVED_TECHNICAL_LIST"
+    },
+    "CD_102": {
+      "active": true,
+      "m": 8,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "a": 2,
+      "s": "C",
+      "xml": [
+        "XML3"
+      ],
+      "sources": [
+        "xml_single",
+        "std_ref"
+      ],
+      "type": "func",
+      "func_name": "check_gender_mismatch_dvkt",
+      "raw_sql": "GENDER_MISMATCH_DVKT(GIOI_TINH,MA_DICH_VU)",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_102: GENDER_MISMATCH_DVKT(GIOI_TINH,MA_DICH_VU)"
+    },
+    "CD_103": {
+      "active": true,
+      "m": 8,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "a": 2,
+      "s": "H",
+      "xml": [
+        "XML3",
+        "XML1"
+      ],
+      "sources": [
+        "xml_batch"
+      ],
+      "type": "expr",
+      "cond": "HBA1C_DAYS_SINCE_LAST < min_days",
+      "params": {
+        "min_days": 60
+      },
+      "msg": "Chỉ định xét nghiệm HbA1c lặp lại trong vòng {min_days} ngày."
+    },
+    "CD_104": {
+      "active": true,
+      "m": 8,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "a": 2,
+      "s": "H",
+      "xml": [
+        "XML3",
+        "XML1"
+      ],
+      "sources": [
+        "xml_batch"
+      ],
+      "type": "expr",
+      "cond": "DXA_DAYS_SINCE_LAST < min_days",
+      "params": {
+        "min_days": 180
+      },
+      "msg": "Chỉ định đo mật độ xương DXA lặp lại trong vòng {min_days} ngày."
+    },
+    "CD_105": {
+      "active": true,
+      "m": 8,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "a": 2,
+      "s": "C",
+      "xml": [
+        "XML3"
+      ],
+      "sources": [
+        "xml_batch",
+        "cat_nvyt",
+        "national_db"
+      ],
+      "type": "func",
+      "func_name": "check_doctor_signed_result_while_working_at_another_clinic",
+      "raw_sql": "DOCTOR_SIGNED_RESULT_WHILE_WORKING_AT_ANOTHER_CLINIC",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_105: DOCTOR_SIGNED_RESULT_WHILE_WORKING_AT_ANOTHER_CLINIC"
+    },
+    "CD_106": {
+      "active": true,
+      "m": 8,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "a": 2,
+      "s": "H",
+      "xml": [
+        "XML3"
+      ],
+      "sources": [
+        "xml_single",
+        "std_ref"
+      ],
+      "type": "func",
+      "func_name": "check_panel_lab_charged_separately_when_combo_exists",
+      "raw_sql": "PANEL_LAB_CHARGED_SEPARATELY_WHEN_COMBO_EXISTS",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_106: PANEL_LAB_CHARGED_SEPARATELY_WHEN_COMBO_EXISTS"
+    },
+    "CD_107": {
+      "active": true,
+      "m": 8,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "a": 2,
+      "s": "H",
+      "xml": [
+        "XML3"
+      ],
+      "sources": [
+        "xml_single"
+      ],
+      "type": "func",
+      "func_name": "check_echocardiogram_and_ecg_abuse_in_unrelated_icd",
+      "raw_sql": "ECHOCARDIOGRAM_AND_ECG_ABUSE_IN_UNRELATED_ICD",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_107: ECHOCARDIOGRAM_AND_ECG_ABUSE_IN_UNRELATED_ICD"
+    },
+    "CD_108": {
+      "active": true,
+      "m": 8,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "a": 2,
+      "s": "C",
+      "xml": [
+        "XML3"
+      ],
+      "sources": [
+        "xml_single"
+      ],
+      "type": "expr",
+      "cond": "NGAY_KQ < NGAY_YL",
+      "params": {},
+      "msg": "Ngày trả kết quả cận lâm sàng ({NGAY_KQ}) nhỏ hơn ngày y lệnh ({NGAY_YL})."
+    },
+    "CD_109": {
+      "active": true,
+      "m": 8,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "a": 2,
+      "s": "H",
+      "xml": [
+        "XML3"
+      ],
+      "sources": [
+        "xml_single",
+        "std_ref"
+      ],
+      "type": "func",
+      "func_name": "check_genetic_or_molecular_test_at_unqualified_tier",
+      "raw_sql": "GENETIC_OR_MOLECULAR_TEST_AT_UNQUALIFIED_TIER",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_109: GENETIC_OR_MOLECULAR_TEST_AT_UNQUALIFIED_TIER"
+    },
+    "CD_110": {
+      "active": true,
+      "m": 8,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "a": 2,
+      "s": "C",
+      "xml": [
+        "XML3"
+      ],
+      "sources": [
+        "xml_single"
+      ],
+      "type": "func",
+      "func_name": "check_missing_ma_may_for_imaging_or_lab_service",
+      "raw_sql": "MISSING_MA_MAY_FOR_IMAGING_OR_LAB_SERVICE",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_110: MISSING_MA_MAY_FOR_IMAGING_OR_LAB_SERVICE"
+    },
+    "CD_111": {
+      "active": true,
+      "m": 9,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "a": 2,
+      "s": "C",
+      "xml": [
+        "XML3"
+      ],
+      "sources": [
+        "xml_single",
+        "std_ref"
+      ],
+      "type": "func",
+      "func_name": "check_anesthesia_charged_separately_from_surgery_tt22",
+      "raw_sql": "ANESTHESIA_CHARGED_SEPARATELY_FROM_SURGERY_TT22",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_111: ANESTHESIA_CHARGED_SEPARATELY_FROM_SURGERY_TT22"
+    },
+    "CD_112": {
+      "active": true,
+      "m": 9,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "a": 3,
+      "s": "H",
+      "xml": [
+        "XML3"
+      ],
+      "sources": [
+        "xml_single",
+        "std_ref"
+      ],
+      "type": "func",
+      "func_name": "check_multiple_surgeries_same_session_wrong_discount_50_80",
+      "raw_sql": "MULTIPLE_SURGERIES_SAME_SESSION_WRONG_DISCOUNT_50_80",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_112: MULTIPLE_SURGERIES_SAME_SESSION_WRONG_DISCOUNT_50_80"
+    },
+    "CD_113": {
+      "active": true,
+      "m": 9,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "a": 2,
+      "s": "C",
+      "xml": [
+        "XML3"
+      ],
+      "sources": [
+        "xml_single",
+        "cat_nvyt",
+        "cat_dvkt"
+      ],
+      "type": "func",
+      "func_name": "check_surgeon_outside_practice_license_scope",
+      "raw_sql": "SURGEON_OUTSIDE_PRACTICE_LICENSE_SCOPE(MA_BAC_SI,MA_DICH_VU)",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_113: SURGEON_OUTSIDE_PRACTICE_LICENSE_SCOPE(MA_BAC_SI,MA_DICH_VU)"
+    },
+    "CD_114": {
+      "active": true,
+      "m": 9,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "a": 2,
+      "s": "C",
+      "xml": [
+        "XML3"
+      ],
+      "sources": [
+        "xml_batch"
+      ],
+      "type": "func",
+      "func_name": "check_surgeon_operating_2_rooms_simultaneously",
+      "raw_sql": "SURGEON_OPERATING_2_ROOMS_SIMULTANEOUSLY",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_114: SURGEON_OPERATING_2_ROOMS_SIMULTANEOUSLY"
+    },
+    "CD_115": {
+      "active": true,
+      "m": 9,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "a": 2,
+      "s": "C",
+      "xml": [
+        "XML3",
+        "XML5"
+      ],
+      "sources": [
+        "xml_single"
+      ],
+      "type": "func",
+      "func_name": "check_surgery_charged_without_operative_note_in_xml5",
+      "raw_sql": "SURGERY_CHARGED_WITHOUT_OPERATIVE_NOTE_IN_XML5",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_115: SURGERY_CHARGED_WITHOUT_OPERATIVE_NOTE_IN_XML5"
+    },
+    "CD_116": {
+      "active": true,
+      "m": 9,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "a": 3,
+      "s": "H",
+      "xml": [
+        "XML3"
+      ],
+      "sources": [
+        "xml_single"
+      ],
+      "type": "func",
+      "func_name": "check_endoscopic_surgery_upcoded_from_open_surgery",
+      "raw_sql": "ENDOSCOPIC_SURGERY_UPCODED_FROM_OPEN_SURGERY",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_116: ENDOSCOPIC_SURGERY_UPCODED_FROM_OPEN_SURGERY"
+    },
+    "CD_117": {
+      "active": true,
+      "m": 9,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "a": 2,
+      "s": "H",
+      "xml": [
+        "XML3"
+      ],
+      "sources": [
+        "xml_single"
+      ],
+      "type": "func",
+      "func_name": "check_minor_wound_dressing_charged_on_surgery_day",
+      "raw_sql": "MINOR_WOUND_DRESSING_CHARGED_ON_SURGERY_DAY",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_117: MINOR_WOUND_DRESSING_CHARGED_ON_SURGERY_DAY"
+    },
+    "CD_118": {
+      "active": true,
+      "m": 9,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "a": 2,
+      "s": "C",
+      "xml": [
+        "XML3"
+      ],
+      "sources": [
+        "xml_single",
+        "std_ref"
+      ],
+      "type": "func",
+      "func_name": "check_cosmetic_or_non_covered_surgery_coded_as_pathological",
+      "raw_sql": "COSMETIC_OR_NON_COVERED_SURGERY_CODED_AS_PATHOLOGICAL",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_118: COSMETIC_OR_NON_COVERED_SURGERY_CODED_AS_PATHOLOGICAL"
+    },
+    "CD_119": {
+      "active": true,
+      "m": 9,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "a": 3,
+      "s": "H",
+      "xml": [
+        "XML3"
+      ],
+      "sources": [
+        "xml_single",
+        "std_ref"
+      ],
+      "type": "func",
+      "func_name": "check_bilateral_surgery_charged_200_percent_instead_of_150_180",
+      "raw_sql": "BILATERAL_SURGERY_CHARGED_200_PERCENT_INSTEAD_OF_150_180",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_119: BILATERAL_SURGERY_CHARGED_200_PERCENT_INSTEAD_OF_150_180"
+    },
+    "CD_120": {
+      "active": true,
+      "m": 9,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "a": 2,
+      "s": "C",
+      "xml": [
+        "XML3"
+      ],
+      "sources": [
+        "xml_single",
+        "cat_nvyt"
+      ],
+      "type": "func",
+      "func_name": "check_surgery_performed_by_unregistered_portal_staff",
+      "raw_sql": "SURGERY_PERFORMED_BY_UNREGISTERED_PORTAL_STAFF",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_120: SURGERY_PERFORMED_BY_UNREGISTERED_PORTAL_STAFF"
+    },
+    "CD_121": {
+      "active": true,
+      "m": 9,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "a": 2,
+      "s": "H",
+      "xml": [
+        "XML3"
+      ],
+      "sources": [
+        "xml_single"
+      ],
+      "type": "func",
+      "func_name": "check_post_op_rehabilitation_started_on_intraop_day",
+      "raw_sql": "POST_OP_REHABILITATION_STARTED_ON_INTRAOP_DAY",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_121: POST_OP_REHABILITATION_STARTED_ON_INTRAOP_DAY"
+    },
+    "CD_122": {
+      "active": true,
+      "m": 9,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "a": 2,
+      "s": "H",
+      "xml": [
+        "XML3"
+      ],
+      "sources": [
+        "xml_single",
+        "std_ref"
+      ],
+      "type": "func",
+      "func_name": "check_dental_prosthesis_or_implants_charged_to_bhyt",
+      "raw_sql": "DENTAL_PROSTHESIS_OR_IMPLANTS_CHARGED_TO_BHYT",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_122: DENTAL_PROSTHESIS_OR_IMPLANTS_CHARGED_TO_BHYT"
+    },
+    "CD_123": {
+      "active": true,
+      "m": 10,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "a": 4,
+      "s": "C",
+      "xml": [
+        "XML3"
+      ],
+      "sources": [
+        "xml_single"
+      ],
+      "type": "func",
+      "func_name": "check_ma_nhom_18_and_patient_rehab_time_overlap",
+      "raw_sql": "MA_NHOM=18 AND PATIENT_REHAB_TIME_OVERLAP(MA_LK,NGAY_YL,NGAY_KQ)",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_123: MA_NHOM=18 AND PATIENT_REHAB_TIME_OVERLAP(MA_LK,NGAY_YL,NGAY_KQ)"
+    },
+    "CD_124": {
+      "active": true,
+      "m": 10,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "a": 4,
+      "s": "C",
+      "xml": [
+        "XML3"
+      ],
+      "sources": [
+        "xml_single"
+      ],
+      "type": "expr",
+      "cond": "MA_NHOM == 18 and TOTAL_PATIENT_REHAB_MINUTES_PER_DAY > max_minutes",
+      "params": {
+        "max_minutes": 240
+      },
+      "msg": "Tổng thời gian phục hồi chức năng của bệnh nhân trong ngày vượt quá {max_minutes} phút."
+    },
+    "CD_125": {
+      "active": true,
+      "m": 10,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "a": 4,
+      "s": "C",
+      "xml": [
+        "XML3"
+      ],
+      "sources": [
+        "xml_batch"
+      ],
+      "type": "expr",
+      "cond": "MA_NHOM == 18 and THERAPIST_DAILY_MINUTES > max_minutes",
+      "params": {
+        "max_minutes": 480
+      },
+      "msg": "Tổng thời gian thực hiện kỹ thuật PHCN của kỹ thuật viên trong ngày vượt quá {max_minutes} phút."
+    },
+    "CD_126": {
+      "active": true,
+      "m": 10,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "a": 2,
+      "s": "H",
+      "xml": [
+        "XML3",
+        "XML5"
+      ],
+      "sources": [
+        "xml_single"
+      ],
+      "type": "func",
+      "func_name": "check_ma_nhom_18_and_missing_daily_progress_note_in_xml5",
+      "raw_sql": "MA_NHOM=18 AND MISSING_DAILY_PROGRESS_NOTE_IN_XML5",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_126: MA_NHOM=18 AND MISSING_DAILY_PROGRESS_NOTE_IN_XML5"
+    },
+    "CD_127": {
+      "active": true,
+      "m": 10,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "a": 2,
+      "s": "H",
+      "xml": [
+        "XML3"
+      ],
+      "sources": [
+        "xml_single"
+      ],
+      "type": "func",
+      "func_name": "check_acupuncture_and_electroacupuncture_charged_same_region_same_day",
+      "raw_sql": "ACUPUNCTURE_AND_ELECTROACUPUNCTURE_CHARGED_SAME_REGION_SAME_DAY",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_127: ACUPUNCTURE_AND_ELECTROACUPUNCTURE_CHARGED_SAME_REGION_SAME_DAY"
+    },
+    "CD_128": {
+      "active": true,
+      "m": 10,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "a": 2,
+      "s": "H",
+      "xml": [
+        "XML3"
+      ],
+      "sources": [
+        "xml_single",
+        "std_ref"
+      ],
+      "type": "func",
+      "func_name": "check_massage_therapy_exceeds_max_regions_per_session",
+      "raw_sql": "MASSAGE_THERAPY_EXCEEDS_MAX_REGIONS_PER_SESSION",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_128: MASSAGE_THERAPY_EXCEEDS_MAX_REGIONS_PER_SESSION"
+    },
+    "CD_129": {
+      "active": true,
+      "m": 10,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "a": 3,
+      "s": "H",
+      "xml": [
+        "XML3"
+      ],
+      "sources": [
+        "xml_single"
+      ],
+      "type": "func",
+      "func_name": "check_herbal_decoction_fee_charged_without_herbal_drugs",
+      "raw_sql": "HERBAL_DECOCTION_FEE_CHARGED_WITHOUT_HERBAL_DRUGS",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_129: HERBAL_DECOCTION_FEE_CHARGED_WITHOUT_HERBAL_DRUGS"
+    },
+    "CD_130": {
+      "active": true,
+      "m": 10,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "a": 2,
+      "s": "H",
+      "xml": [
+        "XML3",
+        "XML1"
+      ],
+      "sources": [
+        "xml_single",
+        "std_ref"
+      ],
+      "type": "func",
+      "func_name": "check_rehab_therapy_charged_for_acute_contraindicated_icd",
+      "raw_sql": "REHAB_THERAPY_CHARGED_FOR_ACUTE_CONTRAINDICATED_ICD",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_130: REHAB_THERAPY_CHARGED_FOR_ACUTE_CONTRAINDICATED_ICD"
+    },
+    "CD_131": {
+      "active": true,
+      "m": 10,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "a": 2,
+      "s": "H",
+      "xml": [
+        "XML3"
+      ],
+      "sources": [
+        "xml_single",
+        "cat_may"
+      ],
+      "type": "func",
+      "func_name": "check_hydrotherapy_or_paraffin_charged_without_equipment",
+      "raw_sql": "HYDROTHERAPY_OR_PARAFFIN_CHARGED_WITHOUT_EQUIPMENT",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_131: HYDROTHERAPY_OR_PARAFFIN_CHARGED_WITHOUT_EQUIPMENT"
+    },
+    "CD_132": {
+      "active": true,
+      "m": 10,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "a": 2,
+      "s": "H",
+      "xml": [
+        "XML3"
+      ],
+      "sources": [
+        "xml_batch"
+      ],
+      "type": "expr",
+      "cond": "TCM_THREAD_EMBEDDING_DAYS_SINCE_LAST < min_days",
+      "params": {
+        "min_days": 14
+      },
+      "msg": "Thực hiện cấy chỉ lặp lại trong vòng {min_days} ngày."
+    },
+    "CD_133": {
+      "active": true,
+      "m": 11,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "a": 2,
+      "s": "H",
+      "xml": [
+        "XML3",
+        "XML1"
+      ],
+      "sources": [
+        "xml_batch"
+      ],
+      "type": "expr",
+      "cond": "HEMODIALYSIS_WEEKLY_COUNT > max_sessions and not ACUTE_INDICATION",
+      "params": {
+        "max_sessions": 3
+      },
+      "msg": "Chạy thận nhân tạo vượt quá {max_sessions} lần/tuần mà không có chỉ định cấp cứu."
+    },
+    "CD_134": {
+      "active": true,
+      "m": 11,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "a": 2,
+      "s": "H",
+      "xml": [
+        "XML3"
+      ],
+      "sources": [
+        "xml_batch"
+      ],
+      "type": "func",
+      "func_name": "check_dialyzer_reuse_count_violates_protocol",
+      "raw_sql": "DIALYZER_REUSE_COUNT_VIOLATES_PROTOCOL",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_134: DIALYZER_REUSE_COUNT_VIOLATES_PROTOCOL"
+    },
+    "CD_135": {
+      "active": true,
+      "m": 11,
+      "t": [
+        "0",
+        "1",
+        "2"
+      ],
+      "a": 4,
+      "s": "H",
+      "xml": [
+        "XML2",
+        "XML1",
+        "XML5"
+      ],
+      "sources": [
+        "xml_single"
+      ],
+      "type": "func",
+      "func_name": "check_chemotherapy_vials_exceed_bsa_dose_calculation",
+      "raw_sql": "CHEMOTHERAPY_VIALS_EXCEED_BSA_DOSE_CALCULATION",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_135: CHEMOTHERAPY_VIALS_EXCEED_BSA_DOSE_CALCULATION"
+    },
+    "CD_136": {
+      "active": true,
+      "m": 11,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "a": 2,
+      "s": "H",
+      "xml": [
+        "XML3",
+        "XML5"
+      ],
+      "sources": [
+        "xml_single"
+      ],
+      "type": "func",
+      "func_name": "check_phaco_surgery_when_preop_visual_acuity_4_10",
+      "raw_sql": "PHACO_SURGERY_WHEN_PREOP_VISUAL_ACUITY>=4_10",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_136: PHACO_SURGERY_WHEN_PREOP_VISUAL_ACUITY>=4_10"
+    },
+    "CD_137": {
+      "active": true,
+      "m": 11,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "a": 6,
+      "s": "C",
+      "xml": [
+        "XML1",
+        "XML9"
+      ],
+      "sources": [
+        "xml_single"
+      ],
+      "type": "func",
+      "func_name": "check_delivery_case_missing_xml9_birth_certificate",
+      "raw_sql": "DELIVERY_CASE_MISSING_XML9_BIRTH_CERTIFICATE",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_137: DELIVERY_CASE_MISSING_XML9_BIRTH_CERTIFICATE"
+    },
+    "CD_138": {
+      "active": true,
+      "m": 11,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "a": 6,
+      "s": "C",
+      "xml": [
+        "XML11"
+      ],
+      "sources": [
+        "xml_single"
+      ],
+      "type": "expr",
+      "cond": "SICK_LEAVE_DAYS > max_days or WRONG_AUTHORITY",
+      "params": {
+        "max_days": 30
+      },
+      "msg": "Giấy nghỉ việc hưởng BHXH (XML11) vượt quá {max_days} ngày hoặc sai thẩm quyền cấp."
+    },
+    "CD_139": {
+      "active": true,
+      "m": 11,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "a": 2,
+      "s": "H",
+      "xml": [
+        "XML1",
+        "XML6"
+      ],
+      "sources": [
+        "xml_single",
+        "std_ref"
+      ],
+      "type": "func",
+      "func_name": "check_hiv_arv_drug_charged_to_bhyt_when_funded_by_program",
+      "raw_sql": "HIV_ARV_DRUG_CHARGED_TO_BHYT_WHEN_FUNDED_BY_PROGRAM",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_139: HIV_ARV_DRUG_CHARGED_TO_BHYT_WHEN_FUNDED_BY_PROGRAM"
+    },
+    "CD_140": {
+      "active": true,
+      "m": 11,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "a": 3,
+      "s": "H",
+      "xml": [
+        "XML3"
+      ],
+      "sources": [
+        "xml_single",
+        "std_ref"
+      ],
+      "type": "func",
+      "func_name": "check_newborn_care_charged_separately_when_bundled_in_delivery",
+      "raw_sql": "NEWBORN_CARE_CHARGED_SEPARATELY_WHEN_BUNDLED_IN_DELIVERY",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_140: NEWBORN_CARE_CHARGED_SEPARATELY_WHEN_BUNDLED_IN_DELIVERY"
+    },
+    "CD_141": {
+      "active": true,
+      "m": 12,
+      "t": [
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "a": 2,
+      "s": "M",
+      "xml": [
+        "XML1",
+        "XML3"
+      ],
+      "sources": [
+        "xml_single"
+      ],
+      "type": "expr",
+      "cond": "MA_NHOM == 12 and MA_THE[:2] not in ['CC','TE','HN','DT','DK','XD','TS','BT']",
+      "params": {},
+      "msg": "Thanh toán chi phí vận chuyển (Nhóm 12) cho đối tượng thẻ không được hưởng."
+    },
+    "CD_142": {
+      "active": true,
+      "m": 12,
+      "t": [
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "a": 2,
+      "s": "M",
+      "xml": [
+        "XML1",
+        "XML3"
+      ],
+      "sources": [
+        "xml_single"
+      ],
+      "type": "expr",
+      "cond": "MA_NHOM == 12 and TINH_TRANG_RV != 2",
+      "params": {},
+      "msg": "Thanh toán chi phí vận chuyển nhưng tình trạng ra viện không phải chuyển tuyến (TINH_TRANG_RV != 2)."
+    },
+    "CD_143": {
+      "active": true,
+      "m": 12,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "a": 2,
+      "s": "C",
+      "xml": [
+        "XML3"
+      ],
+      "sources": [
+        "xml_single",
+        "cat_dvkt"
+      ],
+      "type": "func",
+      "func_name": "check_dvkt_not_approved_in_facility_technical_scope",
+      "raw_sql": "DVKT_NOT_APPROVED_IN_FACILITY_TECHNICAL_SCOPE",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_143: DVKT_NOT_APPROVED_IN_FACILITY_TECHNICAL_SCOPE"
+    },
+    "CD_144": {
+      "active": true,
+      "m": 12,
+      "t": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "a": 2,
+      "s": "C",
+      "xml": [
+        "XML3"
+      ],
+      "sources": [
+        "xml_single",
+        "cat_may"
+      ],
+      "type": "func",
+      "func_name": "check_ma_may_socialized_or_borrowed_not_approved_by_bhxh",
+      "raw_sql": "MA_MAY_SOCIALIZED_OR_BORROWED_NOT_APPROVED_BY_BHXH",
+      "params": {},
+      "msg": "Vi phạm chuyên đề giám định CD_144: MA_MAY_SOCIALIZED_OR_BORROWED_NOT_APPROVED_BY_BHXH"
+    }
+  }
+}

@@ -1,14 +1,19 @@
 {
-  "version": "2026.144.3.1",
+  "version": "2026.144.4",
   "updated_at": "2026-12-06",
   "std": [
     "QD3618_BHXH",
     "QD4750_BYT",
+    "TT39_2024_BYT",
+    "QD5948_BYT",
+    "QD486_BYT",
+    "DUOC_THU_QGVN",
     "TT20_2022",
     "TT22_2023",
     "TT04_2017",
     "LUAT_BHYT_2024"
   ],
+
   "dict": {
     "T": {
       "0": "DB",
@@ -920,19 +925,23 @@
       "s": "C",
       "xml": [
         "XML1",
-        "XML7",
-        "XML8"
+        "XML7"
       ],
       "sources": [
         "xml_single"
       ],
       "type": "func",
-      "cond": "MA_LOAI_KCB in [2, 3] and (EMPTY_XML7 or EMPTY_XML8)",
+      "cond": "MA_LOAI_KCB in [3, 4] and MA_LOAI_RV not in [2, 3] and TINH_TRANG_RV != 4 and EMPTY_XML7",
       "func_name": "comprehensive_cd_033",
       "raw_sql": "",
-      "params": {},
-      "msg": "Hồ sơ nội trú/ngoại trú điều trị nhưng thiếu giấy ra viện (XML7) hoặc tóm tắt bệnh án (XML8)."
+      "params": {
+        "required_loai_kcb": ["3", "4"],
+        "exempt_loai_rv": ["2", "3"],
+        "exempt_tinh_trang_rv": ["4"]
+      },
+      "msg": "Hồ sơ điều trị nội trú ra viện thông thường nhưng thiếu Giấy ra viện (XML7) bắt buộc theo QĐ 130/4750."
     },
+
     "CD_034": {
       "active": true,
       "m": 3,
@@ -1159,28 +1168,37 @@
     },
     "CD_043": {
       "active": true,
-      "m": 4,
+      "m": 3,
       "t": [
         "0",
         "1",
         "2",
-        "3"
+        "3",
+        "4"
       ],
-      "a": 3,
-      "s": "H",
+      "a": 4,
+      "s": "C",
       "xml": [
+        "XML1",
         "XML3"
       ],
       "sources": [
-        "xml_single"
+        "xml_batch",
+        "std_ref"
       ],
       "type": "func",
       "cond": null,
       "func_name": "check_bed_charged_on_transfer_out_day_without_emergency",
-      "raw_sql": "BED_CHARGED_ON_TRANSFER_OUT_DAY_WITHOUT_EMERGENCY",
-      "params": {},
-      "msg": "Tính sai ngày giường trong ngày người bệnh chuyển khoa hoặc ngày ra viện/chuyển tuyến."
+      "raw_sql": "SUM(EXAM_EQ) > 2.0",
+      "params": {
+        "first_visit_rate": 100,
+        "subsequent_visit_rate": 30,
+        "max_daily_exam_eq": 2.0,
+        "separate_emergency_visit": true
+      },
+      "msg": "Tính sai tỷ lệ nhiều lượt công khám ngoại trú trong ngày (lần 1 tính 100%, từ lần 2 tính 30%, tổng tối đa <= 2.0 lần giá khám theo TT 39/2024)."
     },
+
     "CD_044": {
       "active": true,
       "m": 4,
@@ -1190,21 +1208,30 @@
         "2",
         "3"
       ],
-      "a": 2,
-      "s": "H",
+      "a": 4,
+      "s": "C",
       "xml": [
+        "XML1",
         "XML3"
       ],
       "sources": [
-        "xml_single"
+        "xml_single",
+        "std_ref"
       ],
       "type": "func",
       "cond": null,
       "func_name": "check_double_bed_charged_on_dept_transfer_day",
-      "raw_sql": "DOUBLE_BED_CHARGED_ON_DEPT_TRANSFER_DAY",
-      "params": {},
-      "msg": "Số lượng ngày giường thanh toán (SO_LUONG) lớn hơn số ngày điều trị thực tế (SO_NGAY_DTRI)."
+      "raw_sql": "SUM(BED_EQ) > CALC_BED_DAYS_TT39_2024",
+      "params": {
+        "min_stay_hours": 4.0,
+        "overlap_tolerance_minutes": 15,
+        "special_discharge_loai_rv": ["2", "3", "4"],
+        "special_discharge_tinh_trang_rv": ["2", "3", "4"],
+        "special_discharge_ket_qua": ["4", "5"]
+      },
+      "msg": "Thanh toán vượt số ngày giường quy định hoặc chồng lấn khung giờ ngày giường theo Điều 4c Thông tư 39/2024/TT-BYT."
     },
+
     "CD_045": {
       "active": true,
       "m": 4,
@@ -1878,8 +1905,9 @@
         "5"
       ],
       "a": 2,
-      "s": "H",
+      "s": "C",
       "xml": [
+        "XML1",
         "XML2"
       ],
       "sources": [
@@ -1889,10 +1917,17 @@
       "type": "func",
       "cond": null,
       "func_name": "check_duplicate_therapeutic_class_nsaid_or_ppi_or_statin",
-      "raw_sql": "DUPLICATE_THERAPEUTIC_CLASS_NSAID_OR_PPI_OR_STATIN",
-      "params": {},
-      "msg": "Tương tác thuốc chống chỉ định nghiêm trọng giữa hai hoặc nhiều thuốc sử dụng đồng thời."
+      "raw_sql": "DUPLICATE_THERAPEUTIC_CLASS_WITH_DOSE_AND_INTERVAL",
+      "params": {
+        "max_paracetamol_mg_day": 4000,
+        "min_paracetamol_gap_hours": 4.0,
+        "default_min_gap_hours": 6.0,
+        "check_24h_ceiling": true,
+        "check_dose_interval": true
+      },
+      "msg": "Kê phối hợp thuốc cùng nhóm dược lý vượt tổng liều tối đa/ngày hoặc chưa đảm bảo khoảng cách giờ dùng an toàn."
     },
+
     "CD_071": {
       "active": true,
       "m": 6,
@@ -1907,8 +1942,8 @@
       "a": 2,
       "s": "C",
       "xml": [
-        "XML2",
-        "XML1"
+        "XML1",
+        "XML2"
       ],
       "sources": [
         "xml_single",
@@ -1917,10 +1952,19 @@
       "type": "func",
       "cond": null,
       "func_name": "check_absolute_contraindication_age_or_gender",
-      "raw_sql": "ABSOLUTE_CONTRAINDICATION_AGE_OR_GENDER(MA_THUOC,NGAY_SINH,GIOI_TINH)",
-      "params": {},
-      "msg": "Chỉ định thuốc chống đông/kháng kết tập tiểu cầu khi chỉ số INR tăng cao hoặc tiểu cầu giảm nặng."
+      "raw_sql": "ABSOLUTE_CONTRAINDICATION_AGE_DUOC_THU_QGVN",
+      "params": {
+        "ceftriaxon_min_days": 28,
+        "cotrimoxazol_min_days": 60,
+        "menthol_camphor_min_days": 912,
+        "fluoroquinolon_min_years": 18,
+        "tetracyclin_min_years": 8,
+        "codein_tramadol_min_years": 12,
+        "exclude_topical_and_drops": true
+      },
+      "msg": "Vi phạm quy định chống chỉ định hoặc thận trọng sử dụng thuốc theo độ tuổi của Dược thư Quốc gia Việt Nam."
     },
+
     "CD_072": {
       "active": true,
       "m": 6,
@@ -2154,7 +2198,9 @@
       "a": 2,
       "s": "C",
       "xml": [
-        "XML2"
+        "XML1",
+        "XML2",
+        "XML4"
       ],
       "sources": [
         "xml_single",
@@ -2163,10 +2209,19 @@
       "type": "func",
       "cond": null,
       "func_name": "check_severe_drug_drug_interaction_level_1_present",
-      "raw_sql": "SEVERE_DRUG_DRUG_INTERACTION_LEVEL_1_PRESENT",
-      "params": {},
-      "msg": "Vật tư y tế thanh toán BHYT không nằm trong danh mục VTYT được quy định hoặc ngoài phạm vi thanh toán."
+      "raw_sql": "SEVERE_DDI_WITH_XML4_LAB_VERIFICATION",
+      "params": {
+        "check_xml4_labs": true,
+        "potassium_upper_limit": 5.0,
+        "potassium_lower_limit": 3.5,
+        "creatinine_severe_limit": 180.0,
+        "inr_upper_limit": 3.0,
+        "platelet_lower_limit": 100.0,
+        "ck_upper_limit": 500.0
+      },
+      "msg": "Phối hợp cặp thuốc có tương tác nghiêm trọng theo Dược thư QGVN & QĐ 5948/QĐ-BYT (có đối chiếu chỉ số cận lâm sàng XML4)."
     },
+
     "CD_081": {
       "active": true,
       "m": 7,
@@ -2719,6 +2774,8 @@
       "a": 2,
       "s": "C",
       "xml": [
+        "XML1",
+        "XML2",
         "XML3"
       ],
       "sources": [
@@ -2728,10 +2785,15 @@
       "type": "func",
       "cond": null,
       "func_name": "check_gender_mismatch_dvkt",
-      "raw_sql": "GENDER_MISMATCH_DVKT(GIOI_TINH,MA_DICH_VU)",
-      "params": {},
-      "msg": "Đơn giá dịch vụ kỹ thuật trên XML3 vượt quá mức giá quy định tại Thông tư giá dịch vụ KCB BHYT hiện hành."
+      "raw_sql": "GENDER_MISMATCH_ICD_DVKT_DRUG",
+      "params": {
+        "exclude_shared_urinary_ultrasound": true,
+        "allow_female_tamsulosin_for_urolithiasis": true,
+        "allow_female_sildenafil_for_pah": true
+      },
+      "msg": "Chỉ định dịch vụ kỹ thuật, thuốc hoặc ghi nhận mã bệnh ICD-10 không phù hợp với giới tính của người bệnh."
     },
+
     "CD_103": {
       "active": true,
       "m": 8,
@@ -2973,21 +3035,30 @@
         "3"
       ],
       "a": 3,
-      "s": "H",
+      "s": "C",
       "xml": [
+        "XML1",
         "XML3"
       ],
       "sources": [
         "xml_single",
+        "cat_dvkt",
         "std_ref"
       ],
       "type": "func",
       "cond": null,
       "func_name": "check_multiple_surgeries_same_session_wrong_discount_50_80",
       "raw_sql": "MULTIPLE_SURGERIES_SAME_SESSION_WRONG_DISCOUNT_50_80",
-      "params": {},
-      "msg": "Tính sai tỷ lệ thanh toán khi thực hiện nhiều phẫu thuật trong cùng một lần mổ (chính 100%, phụ cùng kíp 80%, khác kíp 50%)."
+      "params": {
+        "main_surgery_rate": 100,
+        "diff_site_or_team_rate": 80,
+        "same_site_and_team_rate": 50,
+        "cluster_window_minutes": 60,
+        "show_exact_timestamps": true
+      },
+      "msg": "Thực hiện nhiều phẫu thuật trong cùng lần can thiệp nhưng dịch vụ thứ 2 trở đi áp tỷ lệ thanh toán vượt quy định (tối đa 80% hoặc 50%)."
     },
+
     "CD_113": {
       "active": true,
       "m": 9,
@@ -3328,19 +3399,27 @@
       "a": 2,
       "s": "H",
       "xml": [
+        "XML1",
         "XML3",
         "XML5"
       ],
       "sources": [
-        "xml_single"
+        "xml_single",
+        "cat_dvkt",
+        "cat_nvyt"
       ],
       "type": "func",
       "cond": null,
       "func_name": "check_ma_nhom_18_and_missing_daily_progress_note_in_xml5",
-      "raw_sql": "MA_NHOM=18 AND MISSING_DAILY_PROGRESS_NOTE_IN_XML5",
-      "params": {},
-      "msg": "Kỹ thuật viên/bác sĩ thực hiện thủ thuật Xoa bóp bấm huyệt/vận động trị liệu 1-1 trùng giờ cho nhiều người bệnh."
+      "raw_sql": "MA_NHOM_8_18_YHCT_PHCN_MISSING_XML5_PROGRESS_NOTE",
+      "params": {
+        "required_loai_kcb": ["2", "3", "4"],
+        "check_doctor_workdays": true,
+        "show_exact_department_and_time": true
+      },
+      "msg": "Phát sinh thủ thuật YHCT/PHCN trên XML3 nhưng thiếu bản ghi hoặc nội dung diễn biến lâm sàng tương ứng trong XML5."
     },
+
     "CD_127": {
       "active": true,
       "m": 10,
